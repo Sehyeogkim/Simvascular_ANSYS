@@ -65,6 +65,7 @@ def map_fluid_pressure_to_solid_walls(settings):
 # ── main ────────────────────────────────────────────────────────────
 def main():
 
+<<<<<<< HEAD
     # # ── Step 1: Steady fluid (systolic & average) — PARALLEL ─────
     # if Parallel_process:
     #     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -82,6 +83,25 @@ def main():
 
     # # ── Step 3: Solid steady – prestress (average pressure) ──────
     # solid_steady_prestress(NPROC)
+=======
+    # ── Step 1: Steady fluid (systolic & average) — PARALLEL ─────
+    if Parallel_process:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            fut_systolic = pool.submit(fluid_steady_systolic, NPROC)
+            fut_average  = pool.submit(fluid_steady_average,  NPROC)
+            fut_systolic.result()
+            fut_average.result()
+    else:
+        fluid_steady_systolic(NPROC)
+        fluid_steady_average(NPROC)
+
+    # ── Step 2: Map fluid pressure → solid wall VTPs ─────────────
+    map_fluid_pressure_to_solid_walls(steady_fluid_avg_settings)
+    map_fluid_pressure_to_solid_walls(steady_fluid_systolic_settings)
+
+    # ── Step 3: Solid steady – prestress (average pressure) ──────
+    solid_steady_prestress(NPROC)
+>>>>>>> 92d57f1a244ce6df521b37030590b79be52ff124
 
     # # ── Step 4: Solid steady – systolic ──────────────────────────
     solid_steady_systolic(NPROC)
