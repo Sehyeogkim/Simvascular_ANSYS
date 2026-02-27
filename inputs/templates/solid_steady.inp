@@ -1,0 +1,166 @@
+#----------------------------------------------------------------
+# General simulation parameters
+
+Continue previous simulation: {continue_sim}
+Number of spatial dimensions: 3
+Number of time steps: {num_time_steps}
+Time step size: {time_step_size}
+Spectral radius of infinite time step: 0.50
+Searched file name to trigger stop: STOP_SIM
+
+Save results in folder: {sim_result_dir}
+Save results to VTK format: 1
+Name prefix of saved VTK files: result
+Increment in saving VTK files: {save_increment}
+Start saving after time step: 1 
+
+Increment in saving restart files: {save_increment}
+Convert BIN to VTK format: 0
+
+Verbose: 1
+Warning: 0
+Debug: 0
+
+#----------------------------------------------------------------
+Add mesh: ilt {
+   Mesh file path:    {mesh_dir}/ilt-mesh-complete/mesh-complete.mesh.vtu
+   Add face: ilt_inner {
+      Face file path: {mesh_dir}/ilt-mesh-complete/mesh-surfaces/ilt_inner.vtp
+   }
+   Add face: ilt_outer {
+      Face file path: {mesh_dir}/ilt-mesh-complete/mesh-surfaces/ilt_outer.vtp
+   }
+
+   #prestress setting.
+   Prestress file path: {ilt_prestress_vtu_path}
+   Initial displacements file path: {ilt_prestress_vtu_path}
+   Domain: 1
+  
+}
+
+Add mesh: wall {
+   Mesh file path:    {mesh_dir}/wall-mesh-complete/mesh-complete.mesh.vtu
+   Add face: wall_inlet {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_inlet.vtp
+   }
+   Add face: wall_outlet {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_outlet.vtp
+   }
+   Add face: wall_outlet2 {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_outlet2.vtp
+   }
+   Add face: wall_inner1 {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_inner1.vtp
+   }
+   Add face: wall_inner2 {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_inner2.vtp
+   }
+   Add face: wall_inner3 {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_inner3.vtp
+   }
+   Add face: wall_outer_nonfixed {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_outer_nonfixed.vtp
+   }
+   Add face: wall_outer_fixed {
+      Face file path: {mesh_dir}/wall-mesh-complete/mesh-surfaces/wall_outer_fixed.vtp
+   }
+
+   #prestress
+   Prestress file path: {wall_prestress_vtu_path}
+   Initial displacements file path: {wall_prestress_vtu_path}
+   Domain: 2
+ 
+
+}
+
+#----------------------------------------------------------------
+# Projections
+
+Add projection:  ilt_outer {
+   Project from face: wall_inner2 
+   Projection tolerance: 1e-6
+}
+#----------------------------------------------------------------
+# Equations
+Add equation: struct {
+   Coupled: 1
+   Min iterations: 2
+   Max iterations: 30
+   Tolerance: 1e-2
+
+   Prestress: {prestress}
+
+
+   Domain: 1 {
+
+      Density: 1.05
+      Poisson ratio: 0.45
+      Elasticity modulus: 100000
+      Constitutive model: nHK
+      Dilational penalty model: ST91
+      Penalty parameter: 1.0e10
+      #Force_Z: -981.0
+   }
+
+
+   Domain: 2 {
+
+      Density: 1.0
+      Poisson ratio: 0.49
+      Elasticity modulus: 6000000
+      Constitutive model: nHK
+      Dilational penalty model: ST91
+      Penalty parameter: 1.0e10
+      #Force_Z: -981.0
+   } 
+
+
+   Output: Spatial {
+      Stress: t
+      Displacement: t
+   }
+
+   LS type: GMRES
+   {
+      Preconditioner:      FSILS
+      Max iterations:      50
+      Tolerance:           1D-4
+      Krylov space dimension: 50
+   }
+
+   Add BC: ilt_inner {
+      Type: Neu
+      Time dependence: Spatial
+      Spatial values file path: {prestress2_vtp}
+      Follower pressure load: f
+   }
+   Add BC: wall_inner1 {
+      Type: Neu
+      Time dependence: Spatial
+      Spatial values file path: {prestress1_vtp}
+      Follower pressure load: f
+   }
+   Add BC: wall_inner3 {
+      Type: Neu
+      Time dependence: Spatial
+      Spatial values file path: {prestress3_vtp}
+      Follower pressure load: f
+   }
+
+   Add BC: wall_outer_fixed {
+      Type: Dir
+      Value: 0.0
+   }
+     Add BC: wall_inlet {
+      Type: Dir
+      Value: 0.0
+   }
+   Add BC: wall_outlet {
+      Type: Dir
+      Value: 0.0
+   }
+   Add BC: wall_outlet2 {
+      Type: Dir
+      Value: 0.0
+   }
+}

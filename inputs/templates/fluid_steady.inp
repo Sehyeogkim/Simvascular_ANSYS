@@ -1,0 +1,121 @@
+#----------------------------------------------------------------
+# General simulation parameters
+
+Continue previous simulation: 1
+Number of spatial dimensions: 3
+Number of time steps: {num_time_steps} # parameter1 - num_time_steps
+Time step size: {time_step_size} # parameter2 - time_step_size
+Spectral radius of infinite time step: 0.50
+Searched file name to trigger stop: STOP_SIM
+
+Save results in folder: {sim_result_dir} # parameter8 - simulation result directory
+Save results to VTK format: 1
+Name prefix of saved VTK files:result
+Increment in saving VTK files: {save_increment} # parameter9 - save increment
+Start saving after time step: 1
+
+Increment in saving restart files: {save_increment} # parameter9 - save increment
+Convert BIN to VTK format: 0
+
+Verbose: 1
+Warning: 0
+Debug: 0
+
+#----------------------------------------------------------------
+# Mesh data
+Add mesh: msh {
+   Mesh file path: {mesh_dir}/lumen-mesh-complete/mesh-complete.mesh.vtu # parameter3 - mesh_dir
+   Add face: lumen_inlet {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_inlet.vtp # parameter3 - mesh_dir
+   }
+   Add face: lumen_wall1 {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_wall1.vtp # parameter3 - mesh_dir
+   }
+   Add face: lumen_wall2 {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_wall2.vtp # parameter3 - mesh_dir
+   }
+   Add face: lumen_wall3 {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_wall3.vtp # parameter3 - mesh_dir
+   }
+   Add face: lumen_outlet {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_outlet.vtp # parameter3 - mesh_dir
+   }
+   Add face: lumen_outlet2 {
+      Face file path: {mesh_dir}/lumen-mesh-complete/mesh-surfaces/lumen_outlet2.vtp # parameter3 - mesh_dir
+   }
+}
+
+
+#----------------------------------------------------------------
+# Equations
+Add equation: fluid {
+   Coupled: 1
+   Min iterations: 3
+   Max iterations: 10
+   Tolerance: 1e-3
+   Backflow stabilization coefficient: 0.2
+   #Force_Z: -981.0
+
+   Density: 1.06
+   Viscosity: Constant {Value: 0.04}
+
+   Output: Spatial {
+      Velocity: t
+      Pressure: t
+      Traction: t
+      WSS: t
+   }
+
+   LS type: NS
+   {
+      Max iterations:      10
+      NS-GM max iterations: 3
+      NS-CG max iterations: 500
+      Tolerance:           1D-3
+      NS-GM tolerance:     1D-3
+      NS-CG tolerance:     1D-3
+      Krylov space dimension: 50
+   }
+
+
+
+   Add BC: lumen_inlet {
+      Type: Dirichlet
+      Time dependence: Steady
+      Value: {inlet_value} # parameter4 - inlet_flow_rate (Q_in)
+      Profile: Parabolic
+      Impose flux: t
+   }
+
+   Add BC: lumen_outlet {
+      Type: Neumann
+      Time dependence: Resistance
+      Value: {outlet1_value} # parameter5 - outlet1_resistance (R_out1)
+      #Distal pressure: 0.0
+   }
+
+   Add BC: lumen_outlet2 {
+      Type: Neumann
+      Time dependence: Resistance
+      Value: {outlet2_value} # parameter6 - outlet2_resistance (R_out2)
+      #Distal pressure: 0.0
+   }
+
+
+   Add BC: lumen_wall1 {
+      Type: Dir
+      Time dependence: Steady
+      Value: 0.0
+   }
+   Add BC: lumen_wall2 {
+      Type: Dir
+      Time dependence: Steady
+      Value: 0.0
+   }
+   Add BC: lumen_wall3 {
+      Type: Dir
+      Time dependence: Steady
+      Value: 0.0
+   }
+
+}
